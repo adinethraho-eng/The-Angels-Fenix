@@ -1,0 +1,7 @@
+THE ANGELS FENIX — GitHub Pages
+1. Extraer el ZIP. Subir los archivos contenidos a la raíz del repositorio (no el ZIP).
+2. Settings > Pages > Deploy from a branch > main > / (root) > Save.
+3. Abrir la URL publicada por GitHub.
+Usuarios académicos: admin / admin123; vendedor / venta123.
+El motor C++ está en motor.cpp; motor.wasm se compiló con clang++ --target=wasm32 -std=c++11 -O2 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-all -Wl,--export-memory -o motor.wasm motor.cpp
+original.cpp conserva el programa de consola. JavaScript conecta los formularios, descarga boletas HTML compatibles con Word y persiste el estado C++ en localStorage. Cada navegador guarda sus propios datos. Inicio de sesión de demostración, no seguridad real: el código y datos locales son inspeccionables. No usar con datos reales o como comprobante tributario.
