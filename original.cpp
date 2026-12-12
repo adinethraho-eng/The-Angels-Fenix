@@ -4,6 +4,7 @@
 #include <cctype>
 #include <fstream>
 #include <limits>
+#include <ctime>
 using namespace std;
 
 const int MAX = 100;
@@ -211,24 +212,71 @@ void crearBoleta(int numero, Item items[], int n, double total, double pago) {
         cout << "No se pudo crear la boleta.\n";
         return;
     }
+
+    time_t ahora = time(0);
+    tm* f = localtime(&ahora);
+    char fecha[20], hora[20];
+    strftime(fecha, sizeof(fecha), "%d/%m/%Y", f);
+    strftime(hora, sizeof(hora), "%H:%M:%S", f);
+
+    double opGravada = total / 1.18;
+    double igv = total - opGravada;
+
     archivo << fixed << setprecision(2);
-    archivo << "<html><head><meta charset='UTF-8'></head><body>";
-    archivo << "<h2 style='text-align:center'>THE ANGELS FENIX</h2>";
-    archivo << "<h3 style='text-align:center'>BOLETA DE VENTA N. " << numero << "</h3>";
-    archivo << "<table border='1' cellpadding='5' width='100%'>";
-    archivo << "<tr><th>Producto</th><th>Cant.</th><th>P. Unit.</th><th>Subtotal</th></tr>";
+    archivo << "<html><head><meta charset='UTF-8'></head>";
+    archivo << "<body style='font-family:Courier New, monospace; font-size:11pt;'>";
+
+    archivo << "<table align='center' width='420' border='1' cellpadding='10' cellspacing='0'>";
+    archivo << "<tr><td>";
+
+    archivo << "<p align='center' style='margin:0'><b style='font-size:16pt'>THE ANGELS FENIX</b></p>";
+    archivo << "<p align='center' style='margin:0'>RUC: 20000000001</p>";
+    archivo << "<p align='center' style='margin:0'>Av. Principal 123 - Callao, Lima</p>";
+    archivo << "<p align='center' style='margin:0'>Telf: 999 999 999</p>";
+    archivo << "<p align='center' style='margin:6px 0 0 0'>--------------------------------------</p>";
+    archivo << "<p align='center' style='margin:0'><b style='font-size:13pt'>BOLETA DE VENTA</b></p>";
+    archivo << "<p align='center' style='margin:0'><b>B001-" << setw(8) << setfill('0') << numero << setfill(' ') << "</b></p>";
+    archivo << "<p align='center' style='margin:0 0 6px 0'>--------------------------------------</p>";
+
+    archivo << "<p style='margin:0'>FECHA : " << fecha << "</p>";
+    archivo << "<p style='margin:0'>HORA  : " << hora << "</p>";
+    archivo << "<p style='margin:0'>CLIENTE: Publico en general</p>";
+    archivo << "<p style='margin:0 0 6px 0'>MONEDA: Soles (S/)</p>";
+
+    archivo << "<table width='100%' border='1' cellpadding='4' cellspacing='0'>";
+    archivo << "<tr style='background:#D9D9D9'>"
+            << "<th align='left'>Descripcion</th>"
+            << "<th>Cant.</th>"
+            << "<th align='right'>P.Unit</th>"
+            << "<th align='right'>Importe</th></tr>";
     for (int i = 0; i < n; i++) {
-        archivo << "<tr><td>" << items[i].nombre << "</td><td>" << items[i].cant
-                << "</td><td>S/ " << items[i].precio << "</td><td>S/ "
-                << items[i].cant * items[i].precio << "</td></tr>";
+        archivo << "<tr>"
+                << "<td>" << items[i].nombre << "</td>"
+                << "<td align='center'>" << items[i].cant << "</td>"
+                << "<td align='right'>" << items[i].precio << "</td>"
+                << "<td align='right'>" << items[i].cant * items[i].precio << "</td>"
+                << "</tr>";
     }
     archivo << "</table>";
-    archivo << "<p><b>TOTAL: S/ " << total << "</b></p>";
-    archivo << "<p>Pago: S/ " << pago << "</p>";
-    archivo << "<p>Vuelto: S/ " << pago - total << "</p>";
-    archivo << "<p>Gracias por preferirnos.</p>";
+
+    archivo << "<table width='100%' border='0' cellpadding='2' cellspacing='0' style='margin-top:8px'>";
+    archivo << "<tr><td align='right'>OP. GRAVADA:</td><td align='right' width='100'>S/ " << opGravada << "</td></tr>";
+    archivo << "<tr><td align='right'>IGV (18%):</td><td align='right'>S/ " << igv << "</td></tr>";
+    archivo << "<tr><td align='right'><b style='font-size:13pt'>TOTAL A PAGAR:</b></td>"
+            << "<td align='right'><b style='font-size:13pt'>S/ " << total << "</b></td></tr>";
+    archivo << "<tr><td align='right'>EFECTIVO:</td><td align='right'>S/ " << pago << "</td></tr>";
+    archivo << "<tr><td align='right'>VUELTO:</td><td align='right'>S/ " << pago - total << "</td></tr>";
+    archivo << "</table>";
+
+    archivo << "<p align='center' style='margin:10px 0 0 0'>--------------------------------------</p>";
+    archivo << "<p align='center' style='margin:0'><b>GRACIAS POR SU COMPRA</b></p>";
+    archivo << "<p align='center' style='margin:0'>Conserve su boleta</p>";
+    archivo << "<p align='center' style='margin:0'>No se aceptan devoluciones sin boleta</p>";
+
+    archivo << "</td></tr></table>";
     archivo << "</body></html>";
     archivo.close();
+
     if (archivo) cout << "Boleta creada: " << nombreArchivo << "\n";
     else cout << "No se pudo completar la boleta.\n";
 }
