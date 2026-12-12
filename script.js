@@ -28,9 +28,9 @@ function boleta(numero,items,total,pago,cliente){
 <body style="font-family:Courier New, monospace; font-size:11pt;">
 <table align="center" width="420" border="1" cellpadding="10" cellspacing="0"><tr><td>
 <p align="center" style="margin:0"><b style="font-size:16pt">THE ANGELS FENIX</b></p>
-<p align="center" style="margin:0">RUC: 20000000001</p>
+<p align="center" style="margin:0">RUC: 10449783919</p>
 <p align="center" style="margin:0">Av. Juan Pablo Ⅱ 306, Bellavista 07011, Lima</p>
-<p align="center" style="margin:0">Telf de contacto: 961 495 163</p>
+<p align="center" style="margin:0">Telf de contacto: +51 946 014 854</p>
 <p align="center" style="margin:6px 0 0 0">${raya}</p>
 <p align="center" style="margin:0"><b style="font-size:13pt">BOLETA DE VENTA</b></p>
 <p align="center" style="margin:0"><b>${serie}</b></p>
