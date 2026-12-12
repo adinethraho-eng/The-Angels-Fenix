@@ -15,7 +15,49 @@ function entero(v){const n=Number(v);if(!Number.isInteger(n)||n<0||n>2147483647)
 function centavos(v){const n=Number(v),c=Math.round(n*100);if(!Number.isFinite(n)||n<0||c>2147483647||Math.abs(n*100-c)>0.00001)throw Error('Importe no válido.');return c;}
 function buscar(c){escribir(String(c).trim());const i=motor.buscar();if(i<0)throw Error('Producto no encontrado.');return i;}
 function producto(i){return {codigo:leer(motor.codigo(i)),nombre:leer(motor.nombre(i)),precioCompra:motor.compra(i)/100,precioVenta:motor.venta(i)/100,stock:motor.stock(i)};}
-function boleta(numero,items,total,pago){const html=`<!doctype html><html><head><meta charset="UTF-8"></head><body><h1>THE ANGELS FENIX</h1><h2>Boleta de venta N.º ${numero}</h2><table border="1" cellpadding="6"><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr>${items.map(i=>`<tr><td>${esc(i.nombre)}</td><td>${i.cantidad}</td><td>${money(i.precioVenta)}</td><td>${money(i.precioVenta*i.cantidad)}</td></tr>`).join('')}</table><p>Total: ${money(total)}</p><p>Pago: ${money(pago)}</p><p>Vuelto: ${money(pago-total)}</p><p>Documento académico sin validez tributaria.</p></body></html>`;if(reciboURL)URL.revokeObjectURL(reciboURL);reciboURL=URL.createObjectURL(new Blob([html],{type:'application/msword'}));return reciboURL;}
+function boleta(numero,items,total,pago){
+  const f=new Date();
+  const fecha=f.toLocaleDateString('en-GB');
+  const hora=f.toLocaleTimeString('en-GB');
+  const base=total/1.18, igv=total-base;
+  const serie='B001-'+String(numero).padStart(8,'0');
+  const raya='--------------------------------------';
+  const filas=items.map(i=>`<tr><td>${esc(i.nombre)}</td><td align="center">${i.cantidad}</td><td align="right">${i.precioVenta.toFixed(2)}</td><td align="right">${(i.precioVenta*i.cantidad).toFixed(2)}</td></tr>`).join('');
+  const html=`<!doctype html><html><head><meta charset="UTF-8"></head>
+<body style="font-family:Courier New, monospace; font-size:11pt;">
+<table align="center" width="420" border="1" cellpadding="10" cellspacing="0"><tr><td>
+<p align="center" style="margin:0"><b style="font-size:16pt">THE ANGELS FENIX</b></p>
+<p align="center" style="margin:0">RUC: 20000000001</p>
+<p align="center" style="margin:0">Av. Principal 123 - Callao, Lima</p>
+<p align="center" style="margin:0">Telf: 999 999 999</p>
+<p align="center" style="margin:6px 0 0 0">${raya}</p>
+<p align="center" style="margin:0"><b style="font-size:13pt">BOLETA DE VENTA</b></p>
+<p align="center" style="margin:0"><b>${serie}</b></p>
+<p align="center" style="margin:0 0 6px 0">${raya}</p>
+<p style="margin:0">FECHA : ${fecha}</p>
+<p style="margin:0">HORA  : ${hora}</p>
+<p style="margin:0">CLIENTE: Publico en general</p>
+<p style="margin:0 0 6px 0">MONEDA: Soles (S/)</p>
+<table width="100%" border="1" cellpadding="4" cellspacing="0">
+<tr style="background:#D9D9D9"><th align="left">Descripcion</th><th>Cant.</th><th align="right">P.Unit</th><th align="right">Importe</th></tr>
+${filas}
+</table>
+<table width="100%" border="0" cellpadding="2" cellspacing="0" style="margin-top:8px">
+<tr><td align="right">OP. GRAVADA:</td><td align="right" width="100">S/ ${base.toFixed(2)}</td></tr>
+<tr><td align="right">IGV (18%):</td><td align="right">S/ ${igv.toFixed(2)}</td></tr>
+<tr><td align="right"><b style="font-size:13pt">TOTAL A PAGAR:</b></td><td align="right"><b style="font-size:13pt">S/ ${total.toFixed(2)}</b></td></tr>
+<tr><td align="right">EFECTIVO:</td><td align="right">S/ ${pago.toFixed(2)}</td></tr>
+<tr><td align="right">VUELTO:</td><td align="right">S/ ${(pago-total).toFixed(2)}</td></tr>
+</table>
+<p align="center" style="margin:10px 0 0 0">${raya}</p>
+<p align="center" style="margin:0"><b>GRACIAS POR SU COMPRA</b></p>
+<p align="center" style="margin:0">Conserve su boleta</p>
+<p align="center" style="margin:0">Documento academico sin validez tributaria</p>
+</td></tr></table></body></html>`;
+  if(reciboURL)URL.revokeObjectURL(reciboURL);
+  reciboURL=URL.createObjectURL(new Blob([html],{type:'application/msword'}));
+  return reciboURL;
+}
 async function api(accion,d={}){await listo;switch(accion){case 'login':escribir(d.usuario,d.clave);{const r=motor.login();if(!r)throw Error('Usuario o contraseña incorrectos.');return {rol:r===1?'admin':'vendedor'};}case 'logout':motor.logout();return {};}
 if(!motor.cantidad())throw Error('Inicia sesión para continuar.');switch(accion){case 'inventario':return {productos:Array.from({length:motor.cantidad()},(_,i)=>producto(i))};case 'reporte':return {numeroVentas:motor.ventas(),totalVendido:motor.vendido()/100,totalGanancia:motor.ganancia()/100};case 'buscar':return {producto:producto(buscar(d.codigo))};case 'agregar':{const c=String(d.codigo).trim(),n=String(d.nombre).trim();escribir(c,n);if(motor.agregar(centavos(d.precioCompra),centavos(d.precioVenta),entero(d.stock))!==1)throw Error('Producto no válido, código existente o inventario lleno.');guardar();return {};}case 'entrada':{const n=motor.registrarEntrada(buscar(d.codigo),entero(d.cantidad));if(n<0)throw Error('Cantidad no válida.');guardar();return {stock:n};}case 'venta':{motor.limpiarCarrito();const items=[];for(const it of d.items){const i=buscar(it.codigo),n=entero(it.cantidad);if(!motor.agregarItem(i,n))throw Error('Stock insuficiente o cantidad no válida.');items.push({...producto(i),cantidad:n});}const t=motor.total(),p=centavos(d.pago);const numero=motor.registrarVenta(p);if(numero<0)throw Error('Pago insuficiente o venta no válida.');guardar();return {numero,total:t/100,pago:p/100,vuelto:(p-t)/100,boleta:boleta(numero,items,t/100,p/100)};}default:throw Error('Operación no disponible.');}}
 
