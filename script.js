@@ -54,7 +54,13 @@ ${filas}
 </table>
 <p align="center" style="margin:10px 0 0 0">${raya}</p>
 <p align="center" style="margin:0"><b>GRACIAS POR SU COMPRA</b></p>
-<p
+<p align="center" style="margin:0">Conserve su boleta</p>
+<p align="center" style="margin:0">Documento academico sin validez tributaria</p>
+</td></tr></table></body></html>`;
+  if(reciboURL)URL.revokeObjectURL(reciboURL);
+  reciboURL=URL.createObjectURL(new Blob([html],{type:'application/msword'}));
+  return reciboURL;
+}
 async function api(accion,d={}){await listo;switch(accion){case 'login':escribir(d.usuario,d.clave);{const r=motor.login();if(!r)throw Error('Usuario o contraseña incorrectos.');return {rol:r===1?'admin':'vendedor'};}case 'logout':motor.logout();return {};}
 if(!motor.cantidad())throw Error('Inicia sesión para continuar.');switch(accion){case 'inventario':return {productos:Array.from({length:motor.cantidad()},(_,i)=>producto(i))};case 'reporte':return {numeroVentas:motor.ventas(),totalVendido:motor.vendido()/100,totalGanancia:motor.ganancia()/100};case 'buscar':return {producto:producto(buscar(d.codigo))};case 'agregar':{const c=String(d.codigo).trim(),n=String(d.nombre).trim();escribir(c,n);if(motor.agregar(centavos(d.precioCompra),centavos(d.precioVenta),entero(d.stock))!==1)throw Error('Producto no válido, código existente o inventario lleno.');guardar();return {};}case 'entrada':{const n=motor.registrarEntrada(buscar(d.codigo),entero(d.cantidad));if(n<0)throw Error('Cantidad no válida.');guardar();return {stock:n};}case 'venta':{motor.limpiarCarrito();const items=[];for(const it of d.items){const i=buscar(it.codigo),n=entero(it.cantidad);if(!motor.agregarItem(i,n))throw Error('Stock insuficiente o cantidad no válida.');items.push({...producto(i),cantidad:n});}const t=motor.total(),p=centavos(d.pago);const numero=motor.registrarVenta(p);if(numero<0)throw Error('Pago insuficiente o venta no válida.');guardar();return {numero,total:t/100,pago:p/100,vuelto:(p-t)/100,boleta:boleta(numero,items,t/100,p/100,d.cliente)};}default:throw Error('Operación no disponible.');}}
 function msg(s='',error=false){const e=$('#mensaje');e.hidden=!s;e.textContent=s;e.className=error?'error-msg':'';}
